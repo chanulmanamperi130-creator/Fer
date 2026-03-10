@@ -14,16 +14,19 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Grant execute permission
-        run: chmod +x gradlew || true
-
-      - name: Build Debug APK
+      - name: Find and Build
         run: |
-          if [ -f "gradlew" ]; then
-            ./gradlew assembleDebug
-          else
-            cd PsiBitcoin_APK_Project-2/PsiBitcoin && chmod +x gradlew && ./gradlew assembleDebug
+          # This command finds the gradlew file hidden in your subfolders
+          GRADLEW_PATH=$(find . -name gradlew | head -n 1)
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "Error: Could not find gradlew file anywhere!"
+            exit 1
           fi
+          GRADLE_DIR=$(dirname "$GRADLEW_PATH")
+          echo "Found gradlew at: $GRADLEW_PATH"
+          chmod +x "$GRADLEW_PATH"
+          cd "$GRADLE_DIR"
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
